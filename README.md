@@ -214,7 +214,7 @@ ApadMitra/
 ## Clone Repository
 
 ```bash
-git clone https://github.com/rishikesh_ganta/ApadMitra.git
+git clone https://github.com/Rishikesh3110/ApadMitra.git
 ```
 
 ## Navigate
