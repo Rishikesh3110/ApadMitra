@@ -1,0 +1,746 @@
+{% load i18n %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register - ApadMitra</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            color-scheme: light;
+            --accent: #2563eb;
+            --accent-soft: #eff6ff;
+            --ink: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 24px 64px rgba(15, 23, 42, 0.12);
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            color: var(--ink);
+            min-height: 100vh;
+        }
+
+        .page-shell {
+            padding: 32px 16px 48px;
+        }
+
+        .wizard-card {
+            max-width: 980px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .wizard-header {
+            padding: 32px 32px 20px;
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .eyebrow {
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        .wizard-header h1 {
+            font-size: 1.7rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .wizard-header p {
+            color: var(--muted);
+            margin: 0;
+            max-width: 620px;
+        }
+
+        .step-badge {
+            min-width: 120px;
+            padding: 12px 16px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-weight: 700;
+            text-align: center;
+            border: 1px solid #dbeafe;
+        }
+
+        .progress-wrap {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            padding: 20px 32px 0;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .progress-labels span {
+            flex: 1;
+            text-align: center;
+            padding: 6px 0;
+            border-radius: 999px;
+            transition: all 0.2s ease;
+        }
+
+        .progress-labels .active {
+            color: var(--accent);
+            background: var(--accent-soft);
+            font-weight: 700;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 20%;
+            background: linear-gradient(90deg, #2563eb 0%, #3b82f6 100%);
+            transition: width 0.3s ease;
+            border-radius: inherit;
+        }
+
+        .form-body {
+            padding: 28px 32px 32px;
+        }
+
+        .step-panel {
+            display: none;
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        .step-panel.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+            animation: fadeIn 0.25s ease;
+        }
+
+        .step-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--ink);
+        }
+
+        .step-title i {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-size: 1rem;
+        }
+
+        .card-surface {
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 18px;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 8px;
+        }
+
+        .form-control, .form-select {
+            border-radius: 12px;
+            border: 1px solid #dbe3ee;
+            padding: 10px 12px;
+            min-height: 46px;
+            background: #fff;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+        }
+
+        .form-check-input:checked {
+            background-color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #2563eb 0%, #3b82f6 100%);
+            border: none;
+            border-radius: 999px;
+            padding: 12px 18px;
+            font-weight: 700;
+            box-shadow: 0 10px 24px rgba(37, 99, 235, 0.22);
+        }
+
+        .btn-outline-secondary {
+            border-radius: 999px;
+            padding: 11px 16px;
+            font-weight: 600;
+        }
+
+        .btn-outline-danger {
+            border-radius: 999px;
+            padding: 11px 16px;
+            font-weight: 600;
+        }
+
+        .nav-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .helper-text {
+            font-size: 0.86rem;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+
+        .is-invalid {
+            border-color: #ef4444 !important;
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.14) !important;
+        }
+
+        .contact-card {
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            background: #fcfdff;
+        }
+
+        .contact-card h6 {
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .wizard-header,
+            .progress-wrap,
+            .form-body {
+                padding-left: 18px;
+                padding-right: 18px;
+            }
+
+            .wizard-header {
+                flex-direction: column;
+            }
+
+            .step-badge {
+                width: fit-content;
+            }
+
+            .nav-row {
+                flex-direction: column-reverse;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="page-shell">
+    <div class="wizard-card">
+        <div class="wizard-header">
+            <div>
+                <div class="eyebrow">ApadMitra · Secure onboarding</div>
+                <h1>Create your account</h1>
+                <p>Build a modern, emergency-ready profile while keeping every existing field and backend workflow intact.</p>
+            </div>
+            <div class="step-badge">Step <span id="stepCounter">1</span> / 5</div>
+        </div>
+
+        <div class="progress-wrap">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-labels">
+                <span class="active">Account</span>
+                <span>Basics</span>
+                <span>Medical</span>
+                <span>Insurance</span>
+                <span>Contacts</span>
+            </div>
+        </div>
+
+        <div class="form-body">
+            {% if error %}
+                <div class="alert alert-danger">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <div class="alert alert-warning">
+                {{ uf.errors }}
+                {{ pf.errors }}
+            </div>
+
+            <form method="post" id="registerForm">
+                {% csrf_token %}
+
+                <div class="step-panel active" data-step="1">
+                    <div class="step-title"><i>🔐</i>Create Your Account</div>
+                    <div class="card-surface">
+                        <div class="mb-3">
+                            <label class="form-label">Username</label>
+                            {{ uf.username }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            {{ pf.name }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Phone Number</label>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <input type="text" name="phone_number" id="phone_number" class="form-control" required>
+                                <button type="button" class="btn btn-outline-danger" onclick="sendOTP()">Send OTP</button>
+                            </div>
+                            <div id="otp-message" class="helper-text"></div>
+                            <div class="mt-2">
+                                <input type="text" id="otp" name="otp" class="form-control" placeholder="Enter OTP">
+                                <span id="otp-status" class="helper-text"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            {{ uf.password }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Confirm Password</label>
+                            <input type="password" id="confirm_password" class="form-control" placeholder="Re-enter password" autocomplete="new-password">
+                        </div>
+
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="agree_terms">
+                            <label class="form-check-label" for="agree_terms">I agree to the terms and privacy policy</label>
+                        </div>
+                    </div>
+
+                    <div class="nav-row">
+                        <div></div>
+                        <button type="button" class="btn btn-primary" onclick="goToNextStep()">Next →</button>
+                    </div>
+                </div>
+
+                <div class="step-panel" data-step="2">
+                    <div class="step-title"><i>🧭</i>Basic Information</div>
+                    <div class="card-surface">
+                        <div class="mb-3">
+                            <label class="form-label">Age</label>
+                            {{ pf.age }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Blood Group</label>
+                            {{ pf.blood_group }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Preferred Language</label>
+                            {{ pf.language }}
+                        </div>
+                    </div>
+
+                    <div class="nav-row">
+                        <button type="button" class="btn btn-outline-secondary" onclick="goToPreviousStep()">← Previous</button>
+                        <button type="button" class="btn btn-primary" onclick="goToNextStep()">Next →</button>
+                    </div>
+                </div>
+
+                <div class="step-panel" data-step="3">
+                    <div class="step-title"><i>🩺</i>Medical Information</div>
+                    <div class="card-surface">
+                        <div class="mb-3">
+                            <label class="form-label">Medical Conditions</label>
+                            {{ pf.medical_conditions }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Allergies</label>
+                            {{ pf.allergies }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Current Medications</label>
+                            {{ pf.medications }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Special Notes</label>
+                            {{ pf.special_notes }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Treating Doctor</label>
+                            {{ pf.treating_doctor }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Hospital Name</label>
+                            {{ pf.hospital_name }}
+                        </div>
+                    </div>
+
+                    <div class="nav-row">
+                        <button type="button" class="btn btn-outline-secondary" onclick="goToPreviousStep()">← Previous</button>
+                        <button type="button" class="btn btn-primary" onclick="goToNextStep()">Next →</button>
+                    </div>
+                </div>
+
+                <div class="step-panel" data-step="4">
+                    <div class="step-title"><i>🛡️</i>Insurance</div>
+                    <div class="card-surface">
+                        <div class="mb-3">
+                            <label class="form-label">Do you have insurance?</label>
+                            <select name="has_insurance" class="form-select" onchange="toggleInsurance(this.value)">
+                                <option value="no">No</option>
+                                <option value="yes">Yes</option>
+                            </select>
+                        </div>
+
+                        <div id="insuranceFields" style="display:none;">
+                            <div class="mb-3">
+                                <label class="form-label">Insurance Provider</label>
+                                <input type="text" name="insurance_provider" class="form-control">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Policy Number</label>
+                                <input type="text" name="insurance_policy_number" class="form-control">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Insurance Phone</label>
+                                <input type="text" id="insurance_phone" class="form-control" placeholder="Insurance contact number">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="nav-row">
+                        <button type="button" class="btn btn-outline-secondary" onclick="goToPreviousStep()">← Previous</button>
+                        <button type="button" class="btn btn-primary" onclick="goToNextStep()">Next →</button>
+                    </div>
+                </div>
+
+                <div class="step-panel" data-step="5">
+                    <div class="step-title"><i>🚨</i>Emergency Contacts</div>
+                    <div class="card-surface">
+                        <div class="mb-3">
+                            <label class="form-label">Emergency Contacts (Min 2, Max 5)</label>
+                            <div id="contacts-wrapper">
+                                {% for i in "12" %}
+                                <div class="contact-card">
+                                    <h6>Contact {{ forloop.counter }}</h6>
+                                    <input type="text" name="contact{{forloop.counter}}_name" class="form-control mb-2" placeholder="Full Name" required>
+                                    <input type="text" name="contact{{forloop.counter}}_relation" class="form-control mb-2" placeholder="Relation" required>
+                                    <input type="tel" name="contact{{forloop.counter}}_phone" class="form-control mb-2" placeholder="Phone Number" pattern="[0-9]{10}" maxlength="10" required>
+                                    <input type="text" name="contact{{forloop.counter}}_location" class="form-control" placeholder="City / Location" required>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <button type="button" class="btn btn-outline-secondary w-100 mb-3" onclick="addContact()">+ Add Another Contact</button>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Security PIN (4-digit)</label>
+                            <input type="password" name="emergency_pin" class="form-control" maxlength="4" placeholder="Enter 4-digit PIN">
+                        </div>
+                    </div>
+
+                    <div class="nav-row">
+                        <button type="button" class="btn btn-outline-secondary" onclick="goToPreviousStep()">← Previous</button>
+                        <button type="submit" class="btn btn-primary">Create Account</button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="text-center mt-4">
+                <a href="/login/" class="text-decoration-none">
+                    Already have account? Login
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let contactCount = 2;
+let currentStep = 1;
+const totalSteps = 5;
+
+function updateWizard() {
+    const panels = document.querySelectorAll('.step-panel');
+    panels.forEach((panel, index) => {
+        const isActive = index + 1 === currentStep;
+        panel.classList.toggle('active', isActive);
+    });
+
+    const labels = document.querySelectorAll('.progress-labels span');
+    labels.forEach((label, index) => {
+        label.classList.toggle('active', index + 1 === currentStep);
+    });
+
+    document.getElementById('stepCounter').textContent = currentStep;
+    document.getElementById('progressFill').style.width = `${(currentStep / totalSteps) * 100}%`;
+}
+
+function clearErrors(panel) {
+    panel.querySelectorAll('.is-invalid').forEach(item => item.classList.remove('is-invalid'));
+}
+
+function validateStep(step) {
+    const panel = document.querySelector(`.step-panel[data-step="${step}"]`);
+    if (!panel) return true;
+
+    clearErrors(panel);
+
+    let valid = true;
+
+    if (step === 1) {
+        const requiredFields = [
+            document.querySelector('input[name="username"]'),
+            document.querySelector('input[name="name"]'),
+            document.getElementById('phone_number'),
+            document.getElementById('otp'),
+            document.querySelector('input[name="password"]'),
+            document.getElementById('confirm_password')
+        ];
+
+        requiredFields.forEach(field => {
+            if (field && !field.value.trim()) {
+                field.classList.add('is-invalid');
+                valid = false;
+            }
+        });
+
+        const passwordField = document.querySelector('input[name="password"]');
+        const confirmField = document.getElementById('confirm_password');
+        const terms = document.getElementById('agree_terms');
+
+        if (passwordField && confirmField && passwordField.value !== confirmField.value) {
+            confirmField.classList.add('is-invalid');
+            valid = false;
+        }
+
+        if (!terms || !terms.checked) {
+            terms.classList.add('is-invalid');
+            valid = false;
+        }
+    }
+
+    if (step === 2) {
+        const requiredFields = [
+            document.querySelector('input[name="age"]'),
+            document.querySelector('select[name="blood_group"]'),
+            document.querySelector('select[name="language"]')
+        ];
+
+        requiredFields.forEach(field => {
+            if (field && !field.value.trim()) {
+                field.classList.add('is-invalid');
+                valid = false;
+            }
+        });
+    }
+
+    if (step === 3) {
+        const requiredFields = [
+            document.querySelector('textarea[name="medical_conditions"]'),
+            document.querySelector('textarea[name="allergies"]'),
+            document.querySelector('textarea[name="medications"]'),
+            document.querySelector('textarea[name="special_notes"]'),
+            document.querySelector('input[name="treating_doctor"]'),
+            document.querySelector('input[name="hospital_name"]')
+        ];
+
+        requiredFields.forEach(field => {
+            if (field && !field.value.trim()) {
+                field.classList.add('is-invalid');
+                valid = false;
+            }
+        });
+    }
+
+    if (step === 4) {
+        const insuranceValue = document.querySelector('select[name="has_insurance"]').value;
+        if (insuranceValue === 'yes') {
+            const provider = document.querySelector('input[name="insurance_provider"]');
+            const policy = document.querySelector('input[name="insurance_policy_number"]');
+            [provider, policy].forEach(field => {
+                if (field && !field.value.trim()) {
+                    field.classList.add('is-invalid');
+                    valid = false;
+                }
+            });
+        }
+    }
+
+    if (step === 5) {
+        const contactFields = panel.querySelectorAll('input[required]');
+        contactFields.forEach(field => {
+            if (!field.value.trim()) {
+                field.classList.add('is-invalid');
+                valid = false;
+            }
+        });
+    }
+
+    return valid;
+}
+
+function goToNextStep() {
+    if (!validateStep(currentStep)) return;
+    if (currentStep < totalSteps) {
+        currentStep += 1;
+        updateWizard();
+    }
+}
+
+function goToPreviousStep() {
+    if (currentStep > 1) {
+        currentStep -= 1;
+        updateWizard();
+    }
+}
+
+function addContact() {
+    if (contactCount >= 5) {
+        alert('Maximum 5 contacts allowed.');
+        return;
+    }
+
+    contactCount++;
+    const wrapper = document.getElementById('contacts-wrapper');
+    const newContact = `
+    <div class="contact-card">
+        <h6>Contact ${contactCount}</h6>
+        <input type="text" name="contact${contactCount}_name" class="form-control mb-2" placeholder="Full Name">
+        <input type="text" name="contact${contactCount}_relation" class="form-control mb-2" placeholder="Relation">
+        <input type="tel" name="contact${contactCount}_phone" class="form-control mb-2" placeholder="Phone Number" pattern="[0-9]{10}" maxlength="10">
+        <input type="text" name="contact${contactCount}_location" class="form-control" placeholder="City / Location">
+    </div>`;
+
+    wrapper.insertAdjacentHTML('beforeend', newContact);
+}
+
+function sendOTP() {
+    const phone = document.getElementById('phone_number').value;
+    const messageBox = document.getElementById('otp-message');
+
+    if (!phone) {
+        messageBox.innerHTML = '<span style="color:red;">Enter phone number first.</span>';
+        return;
+    }
+
+    fetch('/send-otp/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: 'phone_number=' + phone
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'sent') {
+            messageBox.innerHTML = '<span style="color:green;">OTP Sent Successfully ✅</span>';
+        } else {
+            messageBox.innerHTML = '<span style="color:red;">Failed to send OTP ❌</span>';
+        }
+    });
+}
+
+function toggleInsurance(value) {
+    const fields = document.getElementById('insuranceFields');
+    if (fields) {
+        fields.style.display = value === 'yes' ? 'block' : 'none';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    updateWizard();
+    toggleInsurance(document.querySelector('select[name="has_insurance"]').value);
+
+    const otpInput = document.getElementById('otp');
+
+    if (!otpInput) return;
+
+    otpInput.addEventListener('blur', function () {
+        const phoneField = document.getElementById('phone_number');
+        if (!phoneField) return;
+
+        const phone = phoneField.value;
+        const otp = this.value;
+
+        fetch('/verify-otp/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: 'phone_number=' + phone + '&otp=' + otp
+        })
+        .then(response => response.json())
+        .then(data => {
+            const status = document.getElementById('otp-status');
+            if (data.status === 'success') {
+                status.innerHTML = '✅ Verified';
+                status.style.color = 'green';
+            } else {
+                status.innerHTML = '❌ Invalid OTP';
+                status.style.color = 'red';
+            }
+        });
+    });
+});
+</script>
+
+</body>
+</html>

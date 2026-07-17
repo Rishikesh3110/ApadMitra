@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Profile - ApadMitra</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #c62828, #4e0000);
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .edit-card {
+            background: white;
+            border-radius: 18px;
+            padding: 35px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .section-title {
+            font-weight: 700;
+            color: #c62828;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+        }
+
+        .main-btn {
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .contact-box {
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #f8f9fa;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container py-5">
+    <div class="col-lg-8 mx-auto">
+
+        <div class="edit-card">
+
+            <h3 class="text-center mb-4" style="color:#c62828;font-weight:700;">
+                Update ApadMitra Profile
+            </h3>
+
+            {% if error %}
+                <div class="alert alert-danger">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+
+                <!-- PROFILE SECTION -->
+                <div class="section-title">Medical Information</div>
+
+                <div class="mb-3">
+                    <label class="form-label">Phone Number</label>
+                    {{ form.phone_number }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Full Name</label>
+                    {{ form.name }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Age</label>
+                    {{ form.age }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Blood Group</label>
+                    {{ form.blood_group }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Medical Conditions</label>
+                    {{ form.medical_conditions }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Allergies</label>
+                    {{ form.allergies }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Medications</label>
+                    {{ form.medications }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Special Notes</label>
+                    {{ form.special_notes }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Treating Doctor</label>
+                    {{ form.treating_doctor }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Hospital Name</label>
+                    {{ form.hospital_name }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Language</label>
+                    {{ form.language }}
+                </div>
+<div class="mb-3">
+<label>Update Security PIN</label>
+<input type="password" name="emergency_pin" class="form-control" maxlength="4">
+</div>
+                <!-- CONTACTS SECTION -->
+                <div class="section-title">Emergency Contacts (Min 2, Max 5)</div>
+
+                <div id="contact-warning" class="alert alert-danger d-none">
+                       Minimum 2 emergency contacts required.
+                </div>
+
+                <div id="contacts-wrapper">
+
+                    {% for contact in contacts %}
+                    <div class="contact-box position-relative" id="contact-box-{{forloop.counter}}">
+
+    <button type="button"
+        class="btn btn-sm btn-danger position-absolute top-0 end-0 m-2"
+        data-index="{{ forloop.counter }}"
+        onclick="removeContact(this)">
+       ✕
+    </button> 
+
+    <h6>Contact {{ forloop.counter }}</h6>
+
+       <input type="text"
+           name="contact{{forloop.counter}}_name"
+           value="{{ contact.name }}"
+           class="form-control mb-2"
+           placeholder="Full Name" required>
+
+          <input type="text"
+           name="contact{{forloop.counter}}_relation"
+           value="{{ contact.relation }}"
+           class="form-control mb-2"
+           placeholder="Relation" required>
+
+    <input type="tel"
+           name="contact{{forloop.counter}}_phone"
+           value="{{ contact.phone_number }}"
+           class="form-control mb-2"
+           pattern="[0-9]{10}" maxlength="10"
+           placeholder="Phone Number" required>
+
+    <input type="text"
+           name="contact{{forloop.counter}}_location"
+           value="{{ contact.city }}"
+           class="form-control"
+           placeholder="City / Location" required>
+
+</div>
+                    {% endfor %}
+
+                </div>
+
+                <button type="button"
+                        class="btn btn-outline-secondary w-100 mb-3"
+                        onclick="addContact()">
+                    + Add Another Contact
+                </button>
+
+                <button class="btn btn-success w-100 main-btn">
+                    Save Changes
+                </button>
+
+            </form>
+
+            <a href="{% url 'dashboard' %}"
+               class="btn btn-outline-dark w-100 mt-3">
+                ← Back to Dashboard
+            </a>
+
+        </div>
+
+    </div>
+</div>
+
+<script>
+let contactCount = parseInt("{{ contacts|length|default:0 }}");
+
+function addContact() {
+
+    if (contactCount >= 5) {
+        alert("Maximum 5 contacts allowed.");
+        return;
+    }
+
+    contactCount++;
+
+    const wrapper = document.getElementById("contacts-wrapper");
+
+    const newContact = `
+        <div class="contact-box position-relative" id="contact-box-${contactCount}">
+            
+            <button type="button"
+                    class="btn btn-sm btn-danger position-absolute top-0 end-0 m-2"
+                    onclick="removeContact(${contactCount})">
+                ✕
+            </button>
+
+            <h6>Contact ${contactCount}</h6>
+
+            <input type="text"
+                   name="contact${contactCount}_name"
+                   class="form-control mb-2"
+                   placeholder="Full Name" required>
+
+            <input type="text"
+                   name="contact${contactCount}_relation"
+                   class="form-control mb-2"
+                   placeholder="Relation" required>
+
+            <input type="tel"
+                   name="contact${contactCount}_phone"
+                   class="form-control mb-2"
+                   pattern="[0-9]{10}" maxlength="10"
+                   placeholder="Phone Number" required>
+
+            <input type="text"
+                   name="contact${contactCount}_location"
+                   class="form-control"
+                   placeholder="City / Location" required>
+        </div>
+    `;
+
+    wrapper.insertAdjacentHTML("beforeend", newContact);
+}
+
+function removeContact(button) {
+
+    const warningBox = document.getElementById("contact-warning");
+
+    if (contactCount <= 2) {
+        warningBox.classList.remove("d-none");
+
+        setTimeout(() => {
+            warningBox.classList.add("d-none");
+        }, 3000);
+
+        return;
+    }
+
+    const index = button.getAttribute("data-index");
+    const box = document.getElementById("contact-box-" + index);
+
+    if (box) {
+        box.remove();
+        contactCount--;
+    }
+}
+</script>
+
+</body>
+</html>
+{% endblock %}

@@ -1,0 +1,152 @@
+{% load i18n %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login - ApadMitra</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #d32f2f, #8e0000);
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .login-wrapper {
+            min-height: 100vh;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        .brand-title {
+            font-weight: 700;
+            color: #d32f2f;
+        }
+
+        .sub-text {
+            font-size: 14px;
+            color: #777;
+        }
+
+        .form-control {
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .main-btn {
+            border-radius: 10px;
+            padding: 12px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container login-wrapper d-flex justify-content-center align-items-center">
+
+    <div class="col-md-5">
+
+        <div class="login-card">
+
+            <div class="text-center mb-4">
+                <h3 class="brand-title">ApadMitra</h3>
+                <div class="sub-text">Secure Emergency ID Login</div>
+            </div>
+
+            {% if message %}
+                <div class="alert alert-warning">
+                    {{ message }}
+                </div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+
+                <!-- STEP 1 -->
+                {% if step == "credentials" %}
+                    <input type="hidden" name="step" value="credentials">
+
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <input class="form-control" name="username" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-control" name="password" required>
+                    </div>
+
+                    <div class="text-end mt-2">
+    <a href="/forgot-password/" class="small text-primary">
+        Forgot Password?
+    </a>
+</div>
+
+                    <button class="btn btn-danger w-100 main-btn">
+                        Continue
+                    </button>
+                {% endif %}
+
+                <!-- STEP 2 -->
+              {% if step == "phone" %}
+
+<input type="hidden" name="step" value="phone">
+
+<div class="mb-3">
+<label class="form-label">Registered Mobile Number</label>
+
+<input class="form-control"
+       name="phone_number"
+       placeholder="{{ masked_phone }}"
+       required>
+</div>
+
+<button class="btn btn-danger w-100 main-btn">
+Send OTP
+</button>
+
+{% endif %}
+
+   <!-- STEP 3 -->
+{% if step == "otp" %}
+<input type="hidden" name="step" value="otp">
+
+<div class="mb-3">
+    <label class="form-label">Enter OTP</label>
+    <input class="form-control text-center"
+           name="otp"
+           maxlength="6"
+           placeholder="Enter OTP"
+           required>
+</div>
+
+<button class="btn btn-success w-100 main-btn">
+    Verify & Login
+</button>
+
+<!-- 🔥 RESEND BUTTON -->
+<button type="submit"
+        name="resend"
+        value="1"
+        class="btn btn-outline-warning w-100 mt-2">
+    Resend OTP
+</button>
+
+{% endif %}
+
+        <div class="text-center mt-3 text-white small">
+            Protected by ApadMitra Multi-Level Security
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

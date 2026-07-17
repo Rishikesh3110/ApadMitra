@@ -1,0 +1,46 @@
+<div class="container mt-5">
+
+<div class="card shadow">
+
+<div class="card-body">
+
+<h4>
+Delete Record
+</h4>
+
+<p>
+
+Are you sure you want to delete:
+
+<strong>
+{{ record.title }}
+</strong>
+
+?
+
+</p>
+
+<form method="POST">
+
+{% csrf_token %}
+
+<button class="btn btn-danger">
+
+Delete
+
+</button>
+
+<a href="{% url 'medical_records' %}"
+class="btn btn-secondary">
+
+Cancel
+
+</a>
+
+</form>
+
+</div>
+
+</div>
+
+</div>

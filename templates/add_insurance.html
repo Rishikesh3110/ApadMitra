@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<h3 class="mb-4">Insurance Details</h3>
+
+<div class="row">
+
+<!-- USER ALREADY HAS INSURANCE -->
+<div class="col-md-6">
+
+<div class="card shadow-sm p-3">
+
+<h5>Add Your Existing Insurance</h5>
+
+<form method="post">
+{% csrf_token %}
+
+<div class="mb-3">
+<label>Insurance Provider</label>
+<input type="text" name="provider" class="form-control" required>
+</div>
+
+<div class="mb-3">
+<label>Policy Number</label>
+<input type="text" name="policy" class="form-control" required>
+</div>
+
+<button class="btn btn-success w-100">
+Save Insurance
+</button>
+
+</form>
+
+</div>
+
+</div>
+
+
+<!-- USER DOESN'T HAVE INSURANCE -->
+<div class="col-md-6">
+
+<div class="card shadow-sm p-3">
+
+<h5>Don't Have Insurance?</h5>
+
+<p class="text-muted">
+Get health insurance for emergency protection.
+</p>
+
+{% for ins in insurance_companies %}
+
+<div class="border rounded p-2 mb-2">
+
+<strong>{{ ins.name }}</strong>
+
+<p class="small text-muted mb-1">
+{{ ins.desc }}
+</p>
+
+<a href="{{ ins.link }}" target="_blank"
+class="btn btn-outline-primary btn-sm">
+
+View Plans
+
+</a>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+{% endblock %}

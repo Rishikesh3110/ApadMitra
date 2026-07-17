@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<div class="card shadow">
+
+<div class="card-header bg-danger text-white">
+
+<h4>
+📄 Medical Record
+</h4>
+
+</div>
+
+<div class="card-body">
+
+<h5>{{ record.title }}</h5>
+
+<hr>
+
+<p>
+<strong>Type:</strong>
+{{ record.get_record_type_display }}
+</p>
+
+<p>
+<strong>Hospital:</strong>
+{{ record.hospital_name }}
+</p>
+
+<p>
+<strong>Record Date:</strong>
+{{ record.record_date }}
+</p>
+
+<p>
+<strong>Status:</strong>
+
+<span class="badge bg-warning">
+Self Reported
+</span>
+
+</p>
+
+<p>
+<strong>Uploaded:</strong>
+{{ record.uploaded_at }}
+</p>
+
+<p>
+<strong>Last Updated:</strong>
+{{ record.updated_at }}
+</p>
+
+<hr>
+
+{% if extension == "pdf" %}
+
+<div class="mb-3">
+
+<object
+data="{{ record.uploaded_file.url }}"
+type="application/pdf"
+width="100%"
+height="800">
+
+<p>
+
+PDF preview not available in your browser.
+
+</p>
+
+</object>
+
+</div>
+
+<div class="mt-3">
+
+<a href="{{ record.uploaded_file.url }}"
+target="_blank"
+class="btn btn-primary">
+
+📄 Open PDF in New Tab
+
+</a>
+
+</div>
+
+{% endif %}
+
+{% if extension == "jpg" or extension == "jpeg" or extension == "png" %}
+
+<div class="text-center">
+
+<img
+src="{{ record.uploaded_file.url }}"
+class="img-fluid rounded shadow">
+
+</div>
+
+{% endif %}
+{% if extension != "pdf" and extension != "jpg" and extension != "jpeg" and extension != "png" %}
+
+<div class="alert alert-warning">
+
+Preview not available for this file type.
+
+</div>
+
+{% endif %}
+
+<div class="mt-4">
+
+<a href="{{ record.uploaded_file.url }}"
+download
+class="btn btn-success">
+
+⬇ Download File
+
+</a>
+
+<a href="{% url 'medical_records' %}"
+class="btn btn-secondary">
+
+← Back
+
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+{% endblock %}

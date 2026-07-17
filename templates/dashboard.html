@@ -1,0 +1,501 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+
+body{
+    background:#f1f3f6;
+    font-family:'Segoe UI',sans-serif;
+}
+
+.dashboard-container{
+    max-width:1100px;
+    margin:auto;
+}
+
+.stat-box{
+    background:white;
+    border-radius:12px;
+    padding:22px;
+    text-align:center;
+    box-shadow:0 6px 18px rgba(0,0,0,0.06);
+}
+
+.main-card{
+    background:white;
+    border-radius:14px;
+    padding:28px;
+    box-shadow:0 8px 22px rgba(0,0,0,0.08);
+    margin-bottom:25px;
+}
+
+.section-title{
+    font-weight:700;
+    font-size:18px;
+    margin-bottom:18px;
+    color:#d32f2f;
+}
+
+.big-btn{
+    font-size:15px;
+    padding:12px;
+    border-radius:10px;
+    font-weight:600;
+}
+
+.qr-box{
+    background:#fafafa;
+    padding:25px;
+    border-radius:12px;
+}
+
+.profile-img{
+    width:120px;
+    height:120px;
+    object-fit:cover;
+    border-radius:50%;
+    border:4px solid white;
+    box-shadow:0 4px 12px rgba(0,0,0,0.15);
+}
+
+.default-avatar{
+    width:120px;
+    height:120px;
+    font-size:42px;
+    background:#eceff3;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin:auto;
+}
+
+.file-input{
+    display:none;
+}
+
+.upload-btn{
+    background:#0d6efd;
+    color:white;
+    border:none;
+    padding:8px 14px;
+    border-radius:8px;
+    font-size:14px;
+    cursor:pointer;
+}
+
+.upload-btn:hover{
+    background:#0b5ed7;
+}
+
+</style>
+
+
+<div class="container dashboard-container mt-4">
+
+<!-- STATUS ROW -->
+<div class="row mb-4">
+
+<div class="col-md-4 mb-3">
+<div class="stat-box">
+<small>Health Status</small>
+
+<h4 class="
+{% if profile.risk_level == 'Low' %}text-success
+{% elif profile.risk_level == 'Medium' %}text-warning
+{% else %}text-danger{% endif %}
+">
+{{ profile.risk_level }}
+</h4>
+
+</div>
+</div>
+
+<div class="col-md-4 mb-3">
+<div class="stat-box">
+
+<small>Insurance</small>
+
+{% if profile.has_insurance %}
+<h5 class="text-success">✔ Active</h5>
+{% else %}
+<h5 class="text-danger">✘ Not Added</h5>
+
+<a href="{% url 'add_insurance' %}" class="btn btn-warning btn-sm mt-2">
+Add Insurance
+</a>
+
+{% endif %}
+
+</div>
+</div>
+
+<div class="col-md-4 mb-3">
+<div class="stat-box">
+<small>Total Scans</small>
+<h4 class="text-primary">{{ profile.total_scans }}</h4>
+</div>
+</div>
+
+</div>
+
+
+<!-- PROFILE + QR -->
+<div class="main-card">
+
+<div class="row">
+
+<!-- PROFILE -->
+<div class="col-md-6">
+
+<div class="section-title">Profile</div>
+
+<div class="text-center mb-3">
+
+{% if profile.profile_photo %}
+<img id="profilePreview" src="{{ profile.profile_photo.url }}" class="profile-img">
+{% else %}
+<div id="profilePreview" class="default-avatar">👤</div>
+{% endif %}
+
+</div>
+
+<form method="POST" enctype="multipart/form-data">
+{% csrf_token %}
+
+<input type="file"
+name="profile_photo"
+id="fileUpload"
+class="file-input"
+accept="image/*"
+onchange="previewImage(event)">
+
+<label for="fileUpload" class="upload-btn">
+Upload Photo
+</label>
+
+<button type="submit"
+name="upload_photo"
+class="btn btn-success btn-sm ms-2">
+Save
+</button>
+
+</form>
+
+
+<div class="mt-4">
+
+<p><strong>Name:</strong> {{ profile.name }}</p>
+<p><strong>Quick Access ID:</strong> {{ profile.short_id }}</p>
+<p><strong>Blood Group:</strong> {{ profile.blood_group }}</p>
+<p><strong>Language:</strong> {{ profile.get_language_display }}</p>
+
+<p>
+<strong>Status:</strong>
+<span class="{% if profile.is_active %}text-success{% else %}text-danger{% endif %}">
+{% if profile.is_active %}Active{% else %}Disabled{% endif %}
+</span>
+</p>
+
+<p><strong>Last Updated:</strong> {{ profile.last_updated }}</p>
+
+</div>
+
+<hr>
+
+
+<form method="post">
+{% csrf_token %}
+<button type="submit"
+name="regenerate_token"
+class="btn btn-outline-secondary w-100 big-btn">
+🔄 Regenerate Secure Token
+</button>
+</form>
+
+
+<form method="POST" action="">
+{% csrf_token %}
+
+<input type="hidden" name="toggle_status" value="1">
+
+<button type="submit"
+class="btn {% if profile.is_active %}btn-warning{% else %}btn-success{% endif %} w-100 big-btn">
+
+{% if profile.is_active %}
+🔒 Disable ApadMitra
+{% else %}
+🔓 Enable ApadMitra
+{% endif %}
+
+</button>
+
+</form>
+</div>
+
+
+<!-- QR -->
+<div class="col-md-6 text-center">
+
+<div class="section-title">Your QR Code</div>
+
+<div class="qr-box">
+
+{% if profile.qr_code %}
+
+<img src="{{ profile.qr_code.url }}"
+class="img-fluid shadow"
+style="width:210px;background:white;padding:10px;border-radius:8px;">
+
+<div class="mt-3">
+
+<a href="{{ profile.qr_code.url }}"
+download="apadmitra_{{ profile.user.username }}.png"
+class="btn btn-success mb-2 w-75 big-btn">
+Download QR
+</a>
+
+<a href="{% url 'print_card' %}"
+class="btn btn-outline-warning mb-2 w-75 big-btn">
+Printable Card
+</a>
+
+<button onclick="copyLink()"
+class="btn btn-outline-info w-75 big-btn">
+📋 Copy Emergency Link
+</button>
+
+</div>
+
+{% endif %}
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- MEDICAL VAULT -->
+
+<div class="main-card">
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+
+<div class="section-title mb-0">
+📁 Medical Vault
+</div>
+
+<a href="{% url 'upload_medical_record' %}"
+class="btn btn-danger">
++ Upload Record
+</a>
+
+</div>
+
+<div class="row">
+
+<div class="col-md-4 mb-3">
+<div class="stat-box">
+<small>Total Records</small>
+<h4 class="text-primary">{{ total_records }}</h4>
+</div>
+</div>
+
+<div class="col-md-4 mb-3">
+<div class="stat-box">
+<small>Latest Upload</small>
+<h6>
+{% if latest_record %}
+{{ latest_record.title }}
+{% else %}
+No Records
+{% endif %}
+</h6>
+</div>
+</div>
+
+<div class="col-md-4 mb-3">
+<div class="stat-box">
+<small>Storage Status</small>
+<h5 class="text-success">Active</h5>
+</div>
+</div>
+
+</div>
+
+{% if recent_records %}
+
+<div class="table-responsive mt-3">
+
+<table class="table table-hover align-middle">
+
+<thead class="table-light">
+
+<tr>
+<th>Record</th>
+<th>Type</th>
+<th>Hospital</th>
+<th>Last Updated</th>
+<th>Actions</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for record in recent_records %}
+
+<tr>
+
+<td>
+📄 {{ record.title }}
+</td>
+
+<td>
+{{ record.get_record_type_display }}
+</td>
+
+<td>
+{{ record.hospital_name|default:"-" }}
+</td>
+
+<td>
+{{ record.updated_at }}
+</td>
+
+<td>
+
+<a href="{% url 'edit_medical_record' record.id %}"
+class="btn btn-warning btn-sm">
+✏ Edit
+</a>
+
+<a href="{% url 'view_medical_record' record.id %}"
+class="btn btn-primary btn-sm">
+👁 View
+</a>
+
+<a href="{% url 'delete_medical_record' record.id %}"
+class="btn btn-danger btn-sm">
+🗑 Delete
+</a>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+<div class="text-center mt-3">
+
+<a href="{% url 'medical_records' %}"
+class="btn btn-outline-primary">
+View All Records
+</a>
+
+</div>
+
+{% else %}
+
+<div class="alert alert-info mt-3">
+
+No medical records uploaded yet.
+
+<a href="{% url 'upload_medical_record' %}">
+Upload your first record
+</a>
+
+</div>
+
+{% endif %}
+
+</div>
+
+<!-- ACCESS LOGS -->
+<div class="main-card">
+
+<div class="section-title">Recent Emergency Access Logs</div>
+
+{% if logs %}
+
+<div class="table-responsive">
+
+<table class="table table-bordered table-hover">
+
+<thead class="table-light">
+<tr>
+<th>Access Time</th>
+<th>Location</th>
+<th>IP Address</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for log in logs %}
+<tr>
+<td>{{ log.accessed_at }}</td>
+<td>{{ log.location }}</td>
+<td>{{ log.ip_address }}</td>
+</tr>
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+{% else %}
+
+<p class="text-muted">No emergency access recorded yet.</p>
+
+{% endif %}
+
+</div>
+
+
+</div>
+
+
+<script>
+
+function copyLink(){
+const link = "{{ emergency_link }}";
+navigator.clipboard.writeText(link);
+alert("Emergency link copied to clipboard.");
+}
+
+function previewImage(event){
+
+const reader = new FileReader();
+
+reader.onload = function(){
+const output = document.getElementById('profilePreview');
+
+if(output.tagName === "IMG"){
+output.src = reader.result;
+}else{
+output.innerHTML = "";
+let img = document.createElement("img");
+img.src = reader.result;
+img.className = "profile-img";
+output.appendChild(img);
+}
+}
+
+reader.readAsDataURL(event.target.files[0]);
+}
+
+</script>
+
+{% endblock %}

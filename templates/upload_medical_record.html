@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<div class="card shadow border-0">
+
+<div class="card-header bg-danger text-white">
+
+<h4>
+📁 Upload Medical Record
+</h4>
+
+</div>
+
+<div class="card-body">
+
+<form method="POST"
+      enctype="multipart/form-data">
+
+{% csrf_token %}
+
+<div class="mb-3">
+
+<label>
+Record Name
+</label>
+
+{{ form.title }}
+
+</div>
+
+<div class="mb-3">
+
+<label>
+Record Type
+</label>
+
+{{ form.record_type }}
+
+</div>
+
+<div class="mb-3">
+
+<label>
+Hospital Name
+</label>
+
+{{ form.hospital_name }}
+
+</div>
+
+<div class="mb-3">
+
+<label>
+Record Date
+</label>
+
+{{ form.record_date }}
+
+</div>
+
+<div class="mb-3">
+
+<label>
+Upload File
+</label>
+
+{{ form.uploaded_file }}
+
+</div>
+
+<button class="btn btn-danger">
+
+Upload Record
+
+</button>
+
+</form>
+
+</div>
+
+</div>
+
+</div>
+
+{% endblock %}
