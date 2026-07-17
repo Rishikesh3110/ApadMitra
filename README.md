@@ -316,28 +316,4 @@ ApadMitra aims to:
 - Aadhaar Verification
 - Digital Health Record Integration
 
----
-
-# 🤝 Team
-
-**Project Name**
-
-ApadMitra
-
-Developed as an emergency healthcare solution focused on improving emergency medical response through secure QR-based medical identification.
-
----
-
-# 📄 License
-
-This project has been developed for educational, research, and hackathon purposes.
-
----
-
-# ❤️ Acknowledgements
-
-Special thanks to the hackathon organizers, mentors, and everyone who contributed ideas and feedback during the development of ApadMitra.
-
----
-
 ## ⭐ If you like this project, don't forget to give it a Star!
